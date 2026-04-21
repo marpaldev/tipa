@@ -1,37 +1,41 @@
-from .__internal import _TypedValue
+from .__internal import TypeEngine
 
 def Number(value=0):
-    return _TypedValue(value, (int, float))
+    result = TypeEngine(value, (int, float))
+    return result
 
 def Int(value=0):
-    return _TypedValue(value, int)
+    result = TypeEngine(value, int)
+    return result
 
 def Float(value=0):
-    return _TypedValue(value, float)
+    result = TypeEngine(value, float)
+    return result
 
 def String(value=""):
-    return _TypedValue(value, str)
+    result = TypeEngine(value, str)
+    return result
 
 def Boolean(value=False):
-    return _TypedValue(value, bool)
+    result = TypeEngine(value, bool)
+    return result
 
 
 def toNumber(value):
-    if isinstance(value, _TypedValue):
+    if isinstance(value, TypeEngine):
         value = value.value
 
     if isinstance(value, (int, float)):
         return Number(value)
 
     try:
-        if "." and "," not in str(value):
-            return Number(int(value))
-        return Number(float(str(value).replace(",", ".")))
+        val = float(str(value).replace(",", "."))
+        return Number(int(val) if val.is_integer() else val)
     except (ValueError, AttributeError):
         return Number(0)
 
 def toInteger(value):
-    if isinstance(value, _TypedValue):
+    if isinstance(value, TypeEngine):
         value = value.value
 
     if isinstance(value, int):
@@ -43,29 +47,30 @@ def toInteger(value):
         return Int(0)
 
 def toFloat(value):
-    if isinstance(value, _TypedValue):
+    if isinstance(value, TypeEngine):
         value = value.value
 
     if isinstance(value, (int, float)):
         return Number(value)
 
     try:
+        val = float(str(value).replace(",", "."))
         if "." not in str(value) and "," not in str(value):
             return Float(value)
-        return Float(float(str(value).replace(",", ".")))
+        return Float(val)
     except (ValueError, AttributeError):
         return Float(0)
 
 def toString(value):
-    if isinstance(value, _TypedValue):
+    if isinstance(value, TypeEngine):
         return String(str(value.value))
     return String(str(value))
 
 
 def toBoolean(value):
-    falsy = ('false', '0', 'no', 'não', 'nao', 'n', 'off', '')
+    falsy = ('false', '0', 'no', 'n', 'off', '')
 
-    if isinstance(value, _TypedValue):
+    if isinstance(value, TypeEngine):
         value = value.value
 
     if isinstance(value, bool):
